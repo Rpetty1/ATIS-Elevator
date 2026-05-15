@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>ATIS Dashboard_AllTogetherNow</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Elevator Inspection Client Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <style>
+        :root { --bg:#f6f7fb; --card:#ffffff; --ink:#0f172a; --sub:#475569; --brand:#1f3a93; --brand-ink:#ffffff; --border:#e5e7eb; --shadow:0 10px 25px rgba(2,6,23,.08); --radius-xl:16px; --radius-lg:12px; }
+        body { margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; background:var(--bg); color:var(--ink); }
+        .app { display:grid; grid-template-columns: 1fr; min-height:100vh; }
+        
+        aside#sidenav {
+            background: #fff;
+            border-right: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        aside#sidenav a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        aside#sidenav a:hover {
+            background: #f9fafb;
+        }
+        aside#sidenav a.active {
+            background: var(--brand);
+            color: #fff;
+        }
+        .sub-links {
+            padding-left: 20px;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 4px;
+            margin-top: -4px;
+        }
+        .sub-links a {
+            font-weight: 500 !important;
+            font-size: 13px !important;
+            padding-left: 16px !important;
+            position: relative;
+            color: var(--sub) !important;
+            background: transparent !important;
+        }
+        .sub-links a:hover {
+             color: var(--ink) !important;
+        }
+        .sub-links a::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--sub);
+        }
+
+        header { display:flex; align-items:center; justify-content:space-between; background:#fff; padding:12px 24px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5; }
+        header .logo-svg { height: 28px; margin-right: 24px; }
+        #top-nav { display: flex; gap: 8px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; overflow-x: auto; }
+        #top-nav a { padding: 12px 16px; text-decoration: none; color: var(--sub); font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+        #top-nav a:hover { background-color: #fafafa; color: var(--ink); }
+        #top-nav a.active { color: var(--brand); border-bottom-color: var(--brand); }
+        h1, h2 { color: var(--brand); }
+        h1 { font-size:22px; font-weight:600; margin: 0; }
+        h2 { font-size:18px; font-weight:600; margin-top:0; }
+        h3 { font-size: 20px; margin-top: 24px; margin-bottom: 16px; color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        main { padding:24px; }
+        .filters { display:flex; gap:16px; align-items:end; margin-bottom: 24px; flex-wrap: wrap; }
+        .field{display:flex; flex-direction:column; gap:6px}
+        .field label{font-size:12px; color:var(--sub)}
+        .input, select{border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:#fff; font-family: inherit; width: 100%; box-sizing: border-box;}
+        .button{border:0; background:var(--brand); color:#fff; border-radius:12px; padding:10px 14px; font-weight:600; cursor:pointer}
+        .button-secondary { background: #e5e7eb; color: var(--ink); }
+        .button-danger { background: #ef4444; }
+        .grid { display:grid; grid-template-columns: 1fr; gap:16px; }
+        @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+        .card { background: var(--card); border:1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow); padding:16px; cursor:default; margin-bottom: 16px; }
+        .table-wrap{overflow:auto;}
+        table.data{width:100%; border-collapse:collapse;}
+        table.data th, table.data td{padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap;}
+        table.data thead th{position:sticky; top:0; background:#fff; z-index:1; font-size:12px; letter-spacing:.02em; text-transform:uppercase; color:var(--sub);} 
+        table.data tbody tr.clickable-row { cursor: pointer; }
+        table.data tbody tr.clickable-row:hover { background-color: #fafafa; }
+        .status-indicator { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; }
+        .status-green { background:#16a34a; }
+        .status-yellow { background:#facc15; }
+        .status-red { background:#dc2626; }
+        footer { font-size:12px; color:var(--sub); padding:20px 24px; border-top:1px solid var(--border); text-align:center; }
+        #client-list-view .client-card { border-radius: var(--radius-lg); overflow: hidden; transition: all .2s; margin-bottom: 0; }
+        #client-list-view .client-card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(2,6,23,.12); }
+        #client-list-view .card-body { padding: 16px; display: flex; align-items: center; gap: 12px; }
+        #client-list-view .card-body img { width: 48px; height: 48px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+        #client-list-view .card-footer { background-color: #fafafa; padding: 8px 16px; display: flex; justify-content: flex-end; align-items: center; gap: 12px; border-top: 1px solid var(--border); }
+        #client-list-view .card-footer svg { width: 16px; height: 16px; color: var(--sub); }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .font-semibold { font-weight: 600; }
+        .mr-3 { margin-right: 12px; }
+        .w-10 { width: 40px; }
+        .h-10 { height: 40px; }
+        .rounded-md { border-radius: 8px; }
+        .object-contain { object-fit: contain; }
+        .p-1 { padding: 4px; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .text-gray-700 { color: #374151; }
+
+        .kpi .value { font-size: 24px; font-weight: 700; color: var(--brand); }
+        .kpi .sub { font-size: 18px; font-weight: 600; color: var(--ink); margin-top: 4px; }
+        .kpi .muted { font-size: 12px; color: var(--sub); margin-top: 6px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: #fff; border-radius: var(--radius-xl); padding: 24px; width: 90%; max-width: 600px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .modal-body .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        
+        .support-form .form-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+        @media (max-width: 800px){ .support-form .form-grid{grid-template-columns:1fr} }
+        .support-form textarea{min-height:120px; resize: vertical;}
+        .chat-fab{position:fixed; right:24px; bottom:24px; border:0; background:var(--brand); color:#fff; border-radius:999px; padding:14px 16px; font-weight:700; box-shadow:var(--shadow); cursor:pointer}
+        
+        #view-settings .items-center { gap: 8px; }
+        #view-settings .items-center label { font-size: 14px; color: var(--ink); font-weight: 500; }
+
+        .alert-item { border-left: 4px solid var(--border); padding: 12px; background-color: #f9fafb; border-radius: 8px; }
+        .alert-item.critical { border-left-color: #dc2626; }
+        .alert-item.warning { border-left-color: #facc15; }
+        .alert-item h4 { margin: 0 0 4px 0; font-size: 16px; color: var(--ink); }
+        .alert-item p { margin: 0; font-size: 14px; color: var(--sub); }
+
+         /* ATIS Pulse Styles */
+        .building-container { min-height: 400px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; border-radius: 6px; padding: 20px; perspective: 1000px; }
+        .building-render { position: relative; width: 280px; height: 350px; transform-style: preserve-3d; transform: rotateX(-10deg) rotateY(25deg); }
+        .building-face { position: absolute; border: 2px solid #ccc; background: rgba(255, 255, 255, 0.7); }
+        .front { width: 280px; height: 350px; transform: translateZ(40px); }
+        .left { width: 80px; height: 350px; transform: rotateY(-90deg) translateZ(0px); }
+        .elevator-shaft { position: absolute; width: 25px; height: 100%; border: 1px dashed #bbb; box-sizing: border-box; }
+        .shaft-1 { left: 40px; } .shaft-2 { left: 125px; } .shaft-3 { right: 40px; }
+        .elevator-cab { position: absolute; width: 100%; height: 12%; background-color: var(--brand); box-sizing: border-box; border: 1px solid rgba(0,0,0,0.3); transition: top 1.5s ease-in-out; }
+        .cab-label { position: absolute; top: -18px; width: 100%; text-align: center; font-size: 10px; font-weight: bold; color: var(--ink); }
+        .fault-feed { max-height: 400px; overflow-y: auto; }
+        .fault-item { padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .fault-item:last-child { border: none; }
+        .fault-item .timestamp { font-size: 12px; color: var(--sub); display: block; margin-bottom: 4px; }
+        .fault-item.fault-critical { border-left: 3px solid #dc2626; background-color: #fef2f2; }
+        .fault-item.fault-warning { border-left: 3px solid #facc15; background-color: #fffbeb; }
+
+        @media (max-width: 1024px) {
+            .app { grid-template-columns: 1fr; }
+            aside#sidenav { display: none !important; } /* Hide sidebar on smaller screens */
+             #top-nav { display: flex !important; } /* Show top nav on smaller screens */
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside id="sidenav" style="display: none;"></aside>
+        <div>
+            <header>
+                <div class="flex items-center">
+                    <img src="https://e2m.kja.com/logos/KJA-dark.svg" alt="KJA Logo" class="logo-svg">
+                    <h1 id="page-title">All Clients</h1>
+                </div>
+                <div id="client-header-info" class="flex items-center">
+                    <img id="client-logo" src="" alt="Client Logo" class="w-10 h-10 rounded-md mr-3 object-contain p-1 border border-gray-200" style="display: none;">
+                    <div style="position: relative; margin-left: 16px;">
+                        <button class="button button-danger" id="alerts-btn" style="display: none; align-items: center; gap: 6px;" title="View Active Alerts">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="pointer-events: none;">
+                                <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zM8 1.918l-.797.161A4.002 4.002 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4.002 4.002 0 0 0-3.203-3.92L8 1.917zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5.002 5.002 0 0 1 13 6c0 .88.32 4.2 1.22 6z"/>
+                            </svg>
+                            <span style="pointer-events: none;">Alerts</span>
+                        </button>
+                        <div id="alerts-dropdown" style="display: none; position: absolute; top: calc(100% + 8px); right: 0; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 16px; box-shadow: var(--shadow); z-index: 10; width: 450px; max-height: 400px; overflow-y: auto;">
+                            <!-- Alert items will go here -->
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <nav id="top-nav" style="display: none;"></nav>
+            <main>
+                <section id="client-list-view">
+                    <div class="field" style="margin-bottom: 24px; max-width: 400px;">
+                        <input class="input" type="text" id="search-clients" placeholder="Search by client name...">
+                    </div>
+                    <div class="grid" id="client-grid">
+                        <!-- Client cards will be rendered here -->
+                    </div>
+                </section>
+
+                <section id="client-detail-view" style="display: none;">
+                             <section class="filters">
+                                 <div class="field"><label for="f-building">Building</label><select id="f-building"><option value="">All Buildings</option><option>One Plaza Center</option><option>Harbor Tower</option><option>Riverside Campus</option></select></div>
+                                 <div class="field"><label for="f-from">From</label><input id="f-from" type="date" class="input"></div>
+                                 <div class="field"><label for="f-to">To</label><input id="f-to" type="date" class="input"></div>
+                                 <div class="field">
+                                     <label for="dashboard-quick-range">Quick Range</label>
+                                     <select id="dashboard-quick-range" class="input">
+                                         <option value="">Select range</option>
+                                         <option value="30d">Last 30 days</option>
+                                         <option value="qtd">Quarter to date</option>
+                                         <option value="ytd">Year to date</option>
+                                     </select>
+                                 </div>
+                                 <button class="button" id="applyFilters">Apply</button>
+                             </section>
+
+                    <div class="card" style="margin-bottom: 16px; position: relative;">
+                        <button id="chart-selector-btn" class="button button-secondary" style="width: 100%;">Show / Hide Charts</button>
+                        <div id="chart-selector-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 16px; box-shadow: var(--shadow); z-index: 10; margin-top: 8px; max-height: 300px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+                            <!-- Checkboxes will be dynamically inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="card" data-chart-id="uptimeChart"><h2>Uptime Percentage</h2><div style="height: 320px; position: relative;"><canvas id="uptimeChart"></canvas></div></div>
+                        <div class="card" data-chart-id="callbackChart"><h2>Callback Type Distribution</h2><div style="height: 320px; position: relative;"><canvas id="callbackChart"></canvas></div></div>
+                        <div class="card" data-chart-id="complianceChart"><h2>Maintenance Compliance</h2><div style="height: 320px; position: relative;"><canvas id="complianceChart"></canvas></div></div>
+                        <div class="card" data-chart-id="spendingChart"><h2>Spending Distribution</h2><div style="height: 320px; position: relative;"><canvas id="spendingChart"></canvas></div></div>
+                        <div class="card" data-chart-id="ticketChart"><h2>Ticket Distribution</h2><div style="height: 320px; position: relative;"><canvas id="ticketChart"></canvas></div></div>
+                        <div class="card" data-chart-id="avgCallbackChart"><h2>Average Callback Rate</h2><div style="height: 320px; position: relative;"><canvas id="avgCallbackChart"></canvas></div></div>
+                        <div class="card" data-chart-id="savingsChart"><h2>Savings by Type</h2><div style="height: 320px; position: relative;"><canvas id="savingsChart"></canvas></div></div>
+                        <div class="card" data-chart-id="entrapmentChart"><h2>Entrapment Count</h2><div style="height: 320px; position: relative;"><canvas id="entrapmentChart"></canvas></div></div>
+                        <div class="card" data-chart-id="devicesRiskChart"><h2>Devices at Risk (Count)</h2><div style="height: 320px; position: relative;"><canvas id="devicesRiskChart"></canvas></div></div>
+                    </div>
+                    <section class="card" style="margin-top:24px; margin-bottom: 0;">
+                        <h2>Portfolio Overview</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Building</th>
+                                        <th># Devices</th>
+                                        <th># Calls</th>
+                                        <th># Urgent Calls</th>
+                                        <th>Annualized Callback Rate</th>
+                                        <th>On Time Response</th>
+                                        <th>Uptime</th>
+                                        <th>Status</th>
+                                        <th>Down Time (hrs)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-table-rows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+                 <section id="view-invoices" style="display: none;">
+                    <div class="card">
+                        <h2>Invoice & Proposal Review</h2>
+                         <div class="filters" style="margin-top: 16px;">
+                             <div class="field"><label for="inv-from">From</label><input id="inv-from" type="date" class="input"></div>
+                             <div class="field"><label for="inv-to">To</label><input id="inv-to" type="date" class="input"></div>
+                             <div class="field">
+                                 <label for="inv-range">Quick Range</label>
+                                 <select id="inv-range" class="input">
+                                     <option value="">Select range</option>
+                                     <option>Last 30 days</option>
+                                     <option>Quarter to date</option>
+                                     <option>Year to date</option>
+                                 </select>
+                             </div>
+                             <button class="button">Apply</button>
+                         </div>
+                    </div>
+                    
+                    <h3>Invoices</h3>
+                    <div class="grid" id="invoice-kpis" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                        <div class="card">
+                            <h2>Totals</h2>
+                            <div class="kpi">
+                                <div class="value"></div>
+                                <div class="sub"></div>
+                                <div class="muted">For selected period</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Rejected / Modified</h2>
+                             <div class="kpi">
+                                <div class="value"></div>
+                                <div class="sub"></div>
+                                <div class="muted">Includes modified & rejected</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Total Savings</h2>
+                             <div class="kpi">
+                                <div class="value"></div>
+                                <div class="muted">Adjusted vs. submitted</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Invoice List (sample)</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th><th>Type</th><th>Date</th><th>Status</th><th>Building</th>
+                                        <th>Provider</th><th>Invoice Amount</th><th>Savings</th><th>Net to Pay</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoice-list-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <h3>Proposals</h3>
+                    <div class="grid" id="proposal-kpis" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                       <div class="card">
+                            <h2>Totals</h2>
+                            <div class="kpi">
+                                <div class="value"></div>
+                                <div class="sub"></div>
+                                <div class="muted">For selected period</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Rejected / Modified</h2>
+                             <div class="kpi">
+                                <div class="value"></div>
+                                <div class="sub"></div>
+                                <div class="muted">Includes modified & rejected</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Total Savings</h2>
+                             <div class="kpi">
+                                <div class="value"></div>
+                                <div class="muted">Adjusted vs. submitted</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section id="view-documents" style="display: none;">
+                    <div class="card">
+                        <h2>Documents</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Type</th>
+                                        <th>Building</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="documents-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                <section id="view-document-detail" style="display: none;">
+                    <div class="card">
+                        <h2 id="document-detail-title"></h2>
+                        <div id="document-detail-content" style="line-height: 1.6;">
+                            <!-- Dynamic content here -->
+                        </div>
+                        <button class="button" id="back-to-documents" style="margin-top: 16px;">← Back to Documents</button>
+                    </div>
+                </section>
+                <section id="view-compliance" style="display: none;">
+                    <div class="card">
+                        <h2>Compliance Status</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Building</th>
+                                        <th>Device ID</th>
+                                        <th>Last Inspection</th>
+                                        <th>Next Due</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compliance-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                <section id="view-reporting" style="display: none;">
+                    <div class="card">
+                        <h2>Reporting</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Report Title</th>
+                                        <th>Type</th>
+                                        <th>Date Range</th>
+                                        <th>Generated On</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-tbody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                <section id="view-report-detail" style="display: none;">
+                    <div class="card">
+                        <h2 id="report-detail-title"></h2>
+                        <div id="report-detail-content" style="line-height: 1.6;">
+                            </div>
+                        <button class="button" id="back-to-reports" style="margin-top: 16px;">← Back to Reports</button>
+                    </div>
+                </section>
+                <section id="view-users" style="display: none;">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h2>User Management</h2>
+                            <button class="button" id="add-user-btn">Add New User</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                <section id="view-support" style="display: none;">
+                         <section class="card support-form">
+                            <h2>Support</h2>
+                            <p style="color: var(--sub); margin-top: -8px; margin-bottom: 24px;">Submit a ticket or start a chat with KJA support.</p>
+                            <div class="form-grid">
+                                <div class="field"><label for="sup-name">Your Name</label><input id="sup-name" class="input" placeholder="Jane Smith"></div>
+                                <div class="field"><label for="sup-email">Email</label><input id="sup-email" type="email" class="input" placeholder="name@company.com"></div>
+                                <div class="field"><label for="sup-building">Building (optional)</label><input id="sup-building" class="input" placeholder="e.g., One Plaza Center"></div>
+                                <div class="field"><label for="sup-subject">Subject</label><input id="sup-subject" class="input" placeholder="Brief summary"></div>
+                                <div class="field">
+                                    <label for="sup-category">Category</label>
+                                    <select id="sup-category" class="input">
+                                        <option>Regular Callback</option>
+                                        <option>Emergency</option>
+                                        <option>Billing</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="sup-priority">Priority</label>
+                                    <select id="sup-priority" class="input">
+                                        <option>Normal</option>
+                                        <option>High</option>
+                                        <option>Low</option>
+                                    </select>
+                                </div>
+                                <div class="field" style="grid-column:1/-1">
+                                    <label for="sup-desc">Description</label>
+                                    <textarea id="sup-desc" class="input" placeholder="Describe the issue with as much detail as possible..."></textarea>
+                                </div>
+                                <div class="field" style="grid-column:1/-1">
+                                    <label for="sup-file">Attachment (optional)</label>
+                                    <input id="sup-file" type="file" class="input">
+                                </div>
+                            </div>
+                            <div style="margin-top:24px; display:flex; gap:12px">
+                                <button class="button" type="button">Submit Ticket</button>
+                                <button class="button button-secondary" type="button">Save Draft</button>
+                            </div>
+                        </section>
+                        <button class="chat-fab" title="Chat with support">💬 Chat</button>
+                </section>
+                <section id="view-settings" style="display: none;">
+                    <div class="card">
+                        <h2>User Profile</h2>
+                        <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div class="field">
+                                <label for="setting-name">Full Name</label>
+                                <input id="setting-name" type="text" class="input" value="Jane Smith">
+                            </div>
+                            <div class="field">
+                                <label for="setting-email">Email Address</label>
+                                <input id="setting-email" type="email" class="input" value="jane.smith@examplecorp.com">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Change Password</h2>
+                        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                             <div class="field">
+                                <label for="setting-current-pw">Current Password</label>
+                                <input id="setting-current-pw" type="password" class="input">
+                            </div>
+                            <div class="field">
+                                <label for="setting-new-pw">New Password</label>
+                                <input id="setting-new-pw" type="password" class="input">
+                            </div>
+                             <div class="field">
+                                <label for="setting-confirm-pw">Confirm New Password</label>
+                                <input id="setting-confirm-pw" type="password" class="input">
+                            </div>
+                        </div>
+                    </div>
+                           <div class="card">
+                                <h2>Notification Settings</h2>
+                                <p style="color: var(--sub); margin-top: -8px; margin-bottom: 16px;">Select which email notifications you would like to receive.</p>
+                                <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="notif-invoice" checked>
+                                        <label for="notif-invoice">New Invoice or Proposal</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="notif-report" checked>
+                                        <label for="notif-report">Monthly/Quarterly Reports</label>
+                                    </div>
+                                     <div class="flex items-center">
+                                        <input type="checkbox" id="notif-compliance" checked>
+                                        <label for="notif-compliance">Compliance Alerts</label>
+                                    </div>
+                                     <div class="flex items-center">
+                                        <input type="checkbox" id="notif-support">
+                                        <label for="notif-support">Support Ticket Updates</label>
+                                    </div>
+                                     <div class="flex items-center">
+                                        <input type="checkbox" id="notif-news">
+                                        <label for="notif-news">KJA News & Updates</label>
+                                    </div>
+                                </div>
+                            </div>
+                    <div style="display: flex; justify-content: flex-end;">
+                         <button class="button">Save Settings</button>
+                    </div>
+                </section>
+                <section id="view-account" style="display: none;">
+                    <section class="card">
+                        <h2>Account Overview</h2>
+                        <p>Summary information about the client account.</p>
+                    </section>
+                    <section class="card" id="account-contracts">
+                        <h2>Contracts</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr><th>Contract #</th><th>Scope</th><th>Buildings</th><th>Start</th><th>End</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>KJA-C-11290</td><td>Full Maintenance</td><td>One Plaza, Harbor</td><td>2024-01-01</td><td>2027-12-31</td><td>Active</td></tr>
+                                    <tr><td>KJA-C-11834</td><td>Modernization (Phase 1)</td><td>Riverside</td><td>2025-03-01</td><td>2026-08-31</td><td>Active</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="card" id="account-invoices">
+                        <h2>Recent Invoices</h2>
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                    <tr><th>Invoice #</th><th>Building</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>INV-22170</td><td>One Plaza Center</td><td>2025-09-20</td><td>$24,980</td><td>Paid</td></tr>
+                                    <tr><td>INV-22131</td><td>Riverside Campus</td><td>2025-09-05</td><td>$18,420</td><td>Open</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+                <section id="view-alerts" style="display: none;">
+                    <div class="card">
+                        <h2>Alerts & Recommended Actions</h2>
+                        <div id="alerts-actions-list" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+                            <!-- Alert items will be rendered here -->
+                        </div>
+                    </div>
+                </section>
+                <section id="view-comingsoon" style="display: none;">
+                     <div class="card" style="line-height: 1.6;">
+                        <h2>ATIS Pulse™: The Future of Elevator Monitoring</h2>
+                        <p style="color: var(--sub);">Get ready for a revolutionary approach to elevator and escalator maintenance. Our upcoming IoT integration, <strong>ATIS Pulse™</strong>, connects directly to your equipment, providing unparalleled insights into performance, fault detection, and predictive diagnostics.</p>
+                        
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 25px; align-items: start;">
+                            <div class="card">
+                                <h3>Live Building View: Metro Tower</h3>
+                                <div class="building-container">
+                                    <div class="building-render">
+                                        <div class="building-face front">
+                                            <div id="sim-shaft-1" class="elevator-shaft shaft-1"><div class="elevator-cab"><div class="cab-label">Car 1</div></div></div>
+                                            <div id="sim-shaft-2" class="elevator-shaft shaft-2"><div class="elevator-cab"><div class="cab-label">Car 2</div></div></div>
+                                            <div id="sim-shaft-3" class="elevator-shaft shaft-3"><div class="elevator-cab"><div class="cab-label">Car 3</div></div></div>
+                                        </div>
+                                        <div class="building-face left"></div>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="card">
+                                <h3>Live Fault Detection & Diagnostics</h3>
+                                <div id="fault-feed" class="fault-feed">
+                                    <!-- Faults will appear here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top: 24px; color: var(--brand);">How It Works</h3>
+                        <p>A non-intrusive sensor package is installed on your equipment's controller, which securely streams real-time data to the ATIS cloud. Our platform analyzes this information 24/7, transforming raw data into actionable intelligence delivered directly to your dashboard.</p>
+
+                        <h3 style="margin-top: 24px; color: var(--brand);">Key Features Coming Soon:</h3>
+                        <ul style="padding-left: 20px; color: var(--ink);">
+                            <li><strong>Real-Time Fault Detection:</strong> Be notified the moment an issue occurs, often before tenants are even aware. Receive specific fault codes and descriptions to accelerate technician response.</li>
+                            <li><strong>Predictive Diagnostics:</strong> Our AI algorithms analyze trends in sensor data (like motor temperature, vibration, door cycle times, and leveling accuracy) to predict potential failures before they happen.</li>
+                            <li><strong>AI-Powered Insights & Recommendations:</strong> Move beyond simple alerts. ATIS Pulse™ will provide clear, actionable recommendations for each detected anomaly, helping you prioritize maintenance and capital planning.</li>
+                            <li><strong>Seamless Integration:</strong> All IoT data and alerts will be fully integrated into this portal, providing a single source of truth for your entire portfolio's vertical transportation health.</li>
+                        </ul>
+                        
+                        <p style="margin-top: 24px; font-weight: 600;">This powerful new feature set will empower you to reduce downtime, improve safety, and make smarter, data-driven decisions for your properties. Stay tuned for more updates!</p>
+                    </div>
+                </section>
+            </main>
+            <footer>© <span id="year">2025</span> KJA. All rights reserved. Prototype by Reuben Petty 2025</footer>
+        </div>
+    </div>
+
+    <div id="user-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="user-modal-title">Add User</h2>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <input type="hidden" id="user-id">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="user-name">Name</label>
+                            <input type="text" id="user-name" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label for="user-email">Email</label>
+                            <input type="email" id="user-email" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label for="user-role">Role</label>
+                            <select id="user-role" class="input">
+                                <option>Admin</option>
+                                <option>Manager</option>
+                                <option>Viewer</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary" id="cancel-user-btn">Cancel</button>
+                <button class="button" id="save-user-btn">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chart-detail-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 id="chart-detail-title">Details</h2>
+                <button class="button button-secondary" id="close-chart-detail-btn" style="padding: 4px 8px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-wrap" style="max-height: 60vh;">
+                    <table class="data">
+                        <thead id="chart-detail-thead"></thead>
+                        <tbody id="chart-detail-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- DATA ---
+        const clients = [
+            { id: 79, name: 'Allied Properties REIT' }, { id: 92, name: 'Artis REIT' }, { id: 91, name: 'Atco (Harvard Property Management Inc.)' },
+            { id: 117, name: 'Bay Centre' }, { id: 118, name: 'BentallGreenOak' }, { id: 104, name: 'Brookfield' },
+            { id: 80, name: 'Cadillac Fairview' }, { id: 109, name: 'Canderel' }, { id: 120, name: 'Carbonleo' },
+            { id: 110, name: 'CBRE - IO' }, { id: 129, name: 'City Of Burlington' }, { id: 90, name: 'Colliers International' },
+            { id: 112, name: 'Crossbridge Condominium Services' }, { id: 78, name: 'Cushman Wakefield' }, { id: 122, name: 'Davidson Hospitality Group' },
+            { id: 132, name: 'DEL Property Management Inc.' }, { id: 127, name: 'Delta Hotels' }, { id: 114, name: 'Dream Property Management' },
+            { id: 121, name: 'Epic Investment Services' }, { id: 124, name: 'Fairfield Marriott' }, { id: 113, name: 'First Capital Realty' },
+            { id: 106, name: 'First Gulf' }, { id: 128, name: 'First Service Residential' }, { id: 119, name: 'Generic Properties Demo' },
+            { id: 107, name: 'Greenrock' }, { id: 116, name: 'Groupe Petra' }, { id: 77, name: 'GWLRA' },
+            { id: 126, name: 'H&M Canada' }, { id: 88, name: 'Ivanhoe Cambridge' }, { id: 125, name: 'JLL (Jones Lang LaSalle Incorporated)' },
+            { id: 100, name: 'KRP' }, { id: 84, name: 'Menkes Property Management Services Ltd.' }, { id: 111, name: 'Metro Toronto Convention Centre' },
+            { id: 103, name: 'Michener Institute' }, { id: 123, name: 'Michigan Technological University' }, { id: 74, name: 'Oxford' },
+            { id: 115, name: 'Oxford USA' }, { id: 94, name: 'Primaris REIT' }, { id: 108, name: 'QuadReal' },
+            { id: 131, name: 'Rancho Management Services (B.C.) Limited' }, { id: 98, name: 'Riocan REIT' }, { id: 86, name: 'SilverBirch' },
+            { id: 105, name: 'Slate' }, { id: 101, name: 'SNC-Lavalin Operations & Maintenance Inc.' }, { id: 102, name: 'Stockton & Bush' },
+            { id: 87, name: 'University of Guelph' }, { id: 73, name: 'Z Acme Test Estate' }, { id: 85, name: 'Z KJA (archived sites)' }
+        ];
+        let currentClient = null;
+        let charts = {};
+        let currentDocument = null;
+        let currentReport = null;
+        let userManagementData = [];
+        let iotSimulationInterval = null;
+
+        // --- DYNAMIC DATA GENERATION ---
+        function generateDashboardData() {
+            const buildingNames = ["Metro Tower", "Plaza West", "Riverfront Lofts", "Commerce Court", "Union Center", "Southpoint Offices", "The Grand Hotel"];
+            const numBuildings = Math.floor(Math.random() * 4) + 2; // 2 to 5 buildings
+            const tableData = [];
+            let total = { devices: 0, calls: 0, urgentCalls: 0, uptimeSum: 0, downtime: 0, atRisk: 0, entrapments: 0 };
+
+            for (let i = 0; i < numBuildings; i++) {
+                const name = buildingNames[Math.floor(Math.random() * buildingNames.length)] + ` #${i + 1}`;
+                const devices = Math.floor(Math.random() * 25) + 5;
+                const calls = Math.floor(devices * (Math.random() * 4 + 1));
+                const urgentCalls = Math.floor(calls * (Math.random() * 0.2));
+                const uptime = 97 + Math.random() * 2.9;
+                const onTime = 90 + Math.random() * 9;
+                const callbackRate = (calls / devices) * (12 / (Math.random() * 5 + 7));
+                const downtime = ((100 - uptime) / 100) * 87.6;
+
+                let status = 'Good';
+                if (uptime < 98.5 || callbackRate > 8) status = 'Warning';
+                if (uptime < 97.5 || callbackRate > 12) status = 'Critical';
+                
+                tableData.push({ b: name, d: devices, c: calls, u: urgentCalls, acr: callbackRate, ot: onTime, up: uptime, st: status, dt: downtime });
+                
+                total.devices += devices;
+                total.calls += calls;
+                total.urgentCalls += urgentCalls;
+                total.uptimeSum += uptime;
+                total.atRisk += Math.floor(devices * (Math.random() * 0.3));
+                total.entrapments += Math.floor(Math.random() * 3);
+            }
+
+            const avgUptime = total.uptimeSum / numBuildings;
+            const avgCallback = (tableData.reduce((acc, row) => acc + row.acr, 0) / numBuildings);
+
+            const chartData = {
+                uptime: [avgUptime, 100 - avgUptime],
+                callback: [Math.random() * 40, Math.random() * 50, Math.random() * 10, Math.random() * 15],
+                compliance: [Math.random() * 15 + 85, 100 - (Math.random() * 15 + 85)],
+                spending: [Math.random()*20, Math.random()*15, Math.random()*35, Math.random()*10, Math.random()*20],
+                ticket: [total.entrapments, Math.random()*12, Math.random()*18, Math.random()*9, Math.random()*14],
+                avgCallback: [avgCallback, 100-avgCallback],
+                savings: [Math.random()*48, Math.random()*18, Math.random()*9, Math.random()*25],
+                entrapment: [total.entrapments, total.calls - total.entrapments],
+                devicesRisk: [total.atRisk, total.devices - total.atRisk],
+            };
+
+            return { tableData, chartData };
+        }
+
+        function generateInvoiceData() {
+            // Invoice Summary
+            const totalInvoices = Math.floor(Math.random() * 150) + 50;
+            const totalInvoiceAmount = Math.random() * 1500000 + 500000;
+            const rejectedInvoices = Math.floor(totalInvoices * (Math.random() * 0.1 + 0.05));
+            const rejectedAmount = totalInvoiceAmount * (Math.random() * 0.1 + 0.05);
+            const totalSavingsInvoices = rejectedAmount * (Math.random() * 0.8 + 0.1);
+
+            // Proposal Summary
+            const totalProposals = Math.floor(Math.random() * 50) + 20;
+            const totalProposalAmount = Math.random() * 800000 + 200000;
+            const rejectedProposals = Math.floor(totalProposals * (Math.random() * 0.15 + 0.05));
+            const rejectedProposalAmount = totalProposalAmount * (Math.random() * 0.15 + 0.05);
+            const totalSavingsProposals = rejectedProposalAmount * (Math.random() * 0.7 + 0.2);
+
+            // Invoice List
+            const invoiceList = [];
+            const types = ['Maintenance', 'Repair', 'Inspection', 'Callback'];
+            const statuses = ['Pending', 'Approved', 'Rejected'];
+            const buildings = ['One Plaza Center', 'Harbor Tower', 'Riverside Campus', 'Southport Offices', 'Union Square Annex'];
+            const providers = ['LiftCo', 'ElevateX', 'MetroLift', 'Ascend USA'];
+
+            for (let i = 0; i < 6; i++) {
+                const amount = Math.floor(Math.random() * 20000) + 2000;
+                const status = statuses[Math.floor(Math.random() * statuses.length)];
+                let savings = 0;
+                if (status === 'Rejected') {
+                    savings = amount;
+                } else if (status === 'Pending' && Math.random() > 0.5) {
+                    savings = Math.floor(amount * (Math.random() * 0.2));
+                } else if (status === 'Approved' && Math.random() > 0.8) {
+                    savings = Math.floor(amount * (Math.random() * 0.1));
+                }
+
+                invoiceList.push({
+                    id: `INV-${Math.floor(Math.random() * 1000) + 22000}`,
+                    type: types[Math.floor(Math.random() * types.length)],
+                    date: `2025-0${Math.floor(Math.random()*3)+7}-${String(Math.floor(Math.random()*28)+1).padStart(2,'0')}`,
+                    status: status,
+                    building: buildings[Math.floor(Math.random() * buildings.length)],
+                    provider: providers[Math.floor(Math.random() * providers.length)],
+                    amount: amount,
+                    savings: savings,
+                    net: amount - savings
+                });
+            }
+
+            return {
+                invoices: {
+                    totalCount: totalInvoices,
+                    totalAmount: totalInvoiceAmount,
+                    rejectedCount: rejectedInvoices,
+                    rejectedAmount: rejectedAmount,
+                    totalSavings: totalSavingsInvoices,
+                    list: invoiceList
+                },
+                proposals: {
+                    totalCount: totalProposals,
+                    totalAmount: totalProposalAmount,
+                    rejectedCount: rejectedProposals,
+                    rejectedAmount: rejectedProposalAmount,
+                    totalSavings: totalSavingsProposals
+                }
+            };
+        }
+        
+        function generateDocumentData() {
+            const documentList = [];
+            const titles = ['Q3 Performance Report', 'Monthly Inspection', 'Modernization Contract', 'Annual Safety Test Certificate', 'Repair Proposal', 'Service Agreement'];
+            const types = ['Report', 'Contract', 'Certificate', 'Proposal', 'Agreement'];
+            const buildings = ['One Plaza Center', 'Harbor Tower', 'Riverside Campus', 'Southport Offices', 'Union Square Annex'];
+            const numDocs = Math.floor(Math.random() * 4) + 3; // 3 to 6 documents
+
+            for (let i = 0; i < numDocs; i++) {
+                documentList.push({
+                    title: `${titles[Math.floor(Math.random() * titles.length)]}`,
+                    type: types[Math.floor(Math.random() * types.length)],
+                    building: buildings[Math.floor(Math.random() * buildings.length)],
+                    date: `2025-0${Math.floor(Math.random()*3)+7}-${String(Math.floor(Math.random()*28)+1).padStart(2,'0')}`
+                });
+            }
+            return documentList;
+        }
+
+        function generateComplianceData() {
+            const complianceList = [];
+            const buildings = ["Metro Tower", "Plaza West", "Riverfront Lofts", "Commerce Court", "Union Center"];
+            const devicePrefixes = ['PASS', 'FREIGHT', 'SERV', 'ESC'];
+            const numReports = Math.floor(Math.random() * 10) + 5; // 5 to 14 reports
+            const today = new Date();
+
+            for (let i = 0; i < numReports; i++) {
+                const lastInspection = new Date(today.getTime() - Math.floor(Math.random() * 365) * 24 * 60 * 60 * 1000);
+                const nextDueDate = new Date(lastInspection.getFullYear() + 1, lastInspection.getMonth(), lastInspection.getDate());
+                
+                const diffTime = nextDueDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                let status = 'Compliant';
+                if (diffDays <= 0) {
+                    status = 'Overdue';
+                } else if (diffDays <= 30) {
+                    status = 'Due Soon';
+                }
+                
+                complianceList.push({
+                    building: buildings[Math.floor(Math.random() * buildings.length)],
+                    deviceId: `${devicePrefixes[Math.floor(Math.random() * devicePrefixes.length)]}-${Math.floor(Math.random() * 5) + 1}`,
+                    lastInspection: lastInspection.toISOString().split('T')[0],
+                    nextDueDate: nextDueDate.toISOString().split('T')[0],
+                    status: status
+                });
+            }
+            return complianceList.sort((a,b) => new Date(a.nextDueDate) - new Date(b.nextDueDate));
+        }
+
+        function generateUserData() {
+            const names = ['Alice Johnson', 'Bob Williams', 'Charlie Brown', 'Diana Miller', 'Ethan Davis'];
+            const roles = ['Admin', 'Manager', 'Viewer'];
+            const users = [];
+            const numUsers = Math.floor(Math.random() * 3) + 2;
+
+            for(let i=0; i<numUsers; i++) {
+                const name = names[Math.floor(Math.random() * names.length)];
+                users.push({
+                    id: Date.now() + i,
+                    name: name,
+                    email: `${name.toLowerCase().replace(' ','_')}@example.com`,
+                    role: roles[Math.floor(Math.random() * roles.length)]
+                });
+            }
+            return users;
+        }
+
+        function generateAlertsActionsData() {
+            const alerts = [];
+            const issues = [
+                { s: 'Critical', t: 'Compliance', n: 'Annual Safety Test Overdue', d: 'Device PASS-03 at Harbor Tower is 45 days past its scheduled annual safety inspection.', a: 'Schedule inspection with a certified technician immediately. <button class="button" style="padding: 4px 8px; font-size: 12px; margin-left: 8px;">Dispatch</button>' },
+                { s: 'Critical', t: 'Maintenance', n: 'Repeated Entrapments', d: 'Device SERV-01 at One Plaza Center has recorded 3 entrapments in the last 60 days.', a: 'Dispatch senior technician for root cause analysis. Consider controller modernization. <button class="button" style="padding: 4px 8px; font-size: 12px; margin-left: 8px;">Request Quote</button>' },
+                { s: 'Warning', t: 'Compliance', n: 'Inspection Due Soon', d: 'Quarterly inspection for all devices at Riverside Campus is due in 15 days.', a: 'Confirm scheduled date with maintenance provider. <button class="button button-secondary" style="padding: 4px 8px; font-size: 12px; margin-left: 8px;">Follow Up</button>' },
+                { s: 'Warning', t: 'Maintenance', n: 'Excessive Door Close Failures', d: 'Device PASS-01 at Harbor Tower is showing a high rate of door close failures.', a: 'Schedule technician to inspect and clean door track and check door operator. <button class="button" style="padding: 4px 8px; font-size: 12px; margin-left: 8px;">Dispatch</button>' },
+                { s: 'Warning', t: 'Maintenance', n: 'Unusual Motor Noise Reported', d: 'A technician reported unusual motor noise from FREIGHT-02 at Plaza West.', a: 'Dispatch technician for vibration analysis and physical inspection of motor bearings. <button class="button" style="padding: 4px 8px; font-size: 12px; margin-left: 8px;">Dispatch</button>' },
+            ];
+             const numAlerts = Math.floor(Math.random() * 3) + 2; // 2 to 3 alerts
+            const shuffled = issues.sort(() => 0.5 - Math.random());
+            for(let i=0; i<numAlerts; i++) {
+                alerts.push(shuffled[i]);
+            }
+            return alerts;
+        }
+
+        function generateDrilldownData(chartId, label) {
+            let headers = [];
+            let data = [];
+            const buildingNames = ["Metro Tower", "Plaza West", "Riverfront Lofts", "Commerce Court"];
+            const devicePrefixes = ['PASS', 'FREIGHT', 'SERV'];
+            const riskReasons = ['Obsolete Controller', 'Failing Door Operator', 'Worn Sheave', 'Outdated Fixtures'];
+            const numEvents = Math.floor(Math.random() * 5) + 3; // 3 to 7 events
+
+            const randomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            const randomDate = () => `2025-0${Math.floor(Math.random()*2)+8}-${String(Math.floor(Math.random()*28)+1).padStart(2,'0')}`;
+            const randomDevice = () => `${randomItem(devicePrefixes)}-${Math.floor(Math.random() * 3) + 1}`;
+
+            switch (chartId) {
+                case 'ticketChart':
+                case 'entrapmentChart':
+                    headers = ['Date', 'Building', 'Device', 'Description'];
+                    for (let i = 0; i < numEvents; i++) {
+                        data.push({ col1: randomDate(), col2: randomItem(buildingNames), col3: randomDevice(), col4: `Details for ${label} event #${i+1}.` });
+                    }
+                    break;
+                case 'callbackChart':
+                    headers = ['Date', 'Building', 'Device', 'Reported Cause'];
+                    for (let i = 0; i < numEvents; i++) {
+                        data.push({ col1: randomDate(), col2: randomItem(buildingNames), col3: randomDevice(), col4: `${label} - Issue reported by tenant.` });
+                    }
+                    break;
+                case 'spendingChart':
+                    headers = ['Invoice #', 'Building', 'Category', 'Amount'];
+                    for (let i = 0; i < numEvents; i++) {
+                        data.push({ col1: `INV-${Math.floor(Math.random() * 1000) + 22000}`, col2: randomItem(buildingNames), col3: label, col4: `$${(Math.random() * 2500 + 500).toFixed(2)}` });
+                    }
+                    break;
+                case 'devicesRiskChart':
+                    headers = ['Building', 'Device', 'Risk Factor', 'Recommendation'];
+                    for (let i = 0; i < numEvents; i++) {
+                        data.push({ col1: randomItem(buildingNames), col2: randomDevice(), col3: randomItem(riskReasons), col4: 'Budget for modernization' });
+                    }
+                    break;
+               case 'savingsChart':
+                    headers = ['Invoice #', 'Building', 'Original Amount', 'Final Amount', 'Reason'];
+                    for (let i = 0; i < numEvents; i++) {
+                        const original = Math.random() * 1000 + 400;
+                        const final = original * (Math.random() * 0.5);
+                        data.push({ col1: `INV-${Math.floor(Math.random() * 1000) + 23000}`, col2: randomItem(buildingNames), col3: `$${original.toFixed(2)}`, col4: `$${final.toFixed(2)}`, col5: `${label}` });
+                    }
+                    break;
+                default:
+                    return null; // No drilldown for this chart
+            }
+            return { headers, data };
+        }
+
+        function generateReportsData(client) {
+            const reportList = [];
+            const reportTypes = [
+                { type: 'Quarterly Performance', range: 'Q3 2025' },
+                { type: 'Annual Compliance Summary', range: '2025 YTD' },
+                { type: 'Invoice & Savings Analysis', range: 'Q3 2025' },
+                { type: 'Maintenance Review', range: 'Sept 2025' }
+            ];
+
+            reportTypes.forEach((report, i) => {
+                 reportList.push({
+                    id: `${client.id}-${i}`,
+                    title: `${report.range} ${report.type} for ${client.name}`,
+                    type: report.type,
+                    range: report.range,
+                    generated: `2025-10-0${Math.floor(Math.random()*5)+1}`
+                });
+            });
+            return reportList;
+        }
+
+        // --- APP STATE & NAVIGATION ---
+        const appContainer = document.querySelector('.app');
+        const sidenav = document.getElementById('sidenav');
+        const views = {
+            list: document.getElementById('client-list-view'),
+            detail: document.getElementById('client-detail-view'),
+            invoices: document.getElementById('view-invoices'),
+            documents: document.getElementById('view-documents'),
+            documentDetail: document.getElementById('view-document-detail'),
+            compliance: document.getElementById('view-compliance'),
+            reporting: document.getElementById('view-reporting'),
+            reportDetail: document.getElementById('view-report-detail'),
+            users: document.getElementById('view-users'),
+            support: document.getElementById('view-support'),
+            settings: document.getElementById('view-settings'),
+            account: document.getElementById('view-account'),
+            alerts: document.getElementById('view-alerts'),
+            comingsoon: document.getElementById('view-comingsoon'),
+        };
+        const topNavContainer = document.getElementById('top-nav');
+        const pageTitle = document.getElementById('page-title');
+        const clientHeaderInfo = document.getElementById('client-header-info');
+        const clientLogo = document.getElementById('client-logo');
+        const alertsBtn = document.getElementById('alerts-btn');
+        const alertsDropdown = document.getElementById('alerts-dropdown');
+
+
+        function showView(viewName, data = null) {
+             if(iotSimulationInterval) {
+                clearInterval(iotSimulationInterval);
+                iotSimulationInterval = null;
+            }
+
+            if (data && data.name) { // It's client data
+                currentClient = data;
+            } 
+
+            Object.values(views).forEach(view => view.style.display = 'none');
+            
+            if (viewName === 'list') {
+                currentClient = null;
+                appContainer.style.gridTemplateColumns = '1fr';
+                sidenav.style.display = 'none';
+                views.list.style.display = 'block';
+                pageTitle.textContent = 'All Clients';
+                clientLogo.style.display = 'none';
+                alertsBtn.style.display = 'none';
+                topNavContainer.style.display = 'none'; 
+            } else { 
+                appContainer.style.gridTemplateColumns = window.innerWidth > 1024 ? '260px 1fr' : '1fr';
+                sidenav.style.display = window.innerWidth > 1024 ? 'flex' : 'none';
+                topNavContainer.style.display = window.innerWidth <= 1024 ? 'flex' : 'none';
+                
+                if (views[viewName]) {
+                    views[viewName].style.display = 'block';
+                } else {
+                    views.detail.style.display = 'block'; 
+                    viewName = 'detail';
+                }
+                
+                if (currentClient) {
+                    const logoText = currentClient.name.split(' ').map(n => n[0]).join('');
+                    clientLogo.src = `https://api.kja.com/api/client/logo/${currentClient.id}`;
+                    clientLogo.onerror = function() { this.onerror=null; this.src=`https://placehold.co/40x40/e0e7ff/3730a3?text=${logoText}`; };
+                    clientLogo.alt = `${currentClient.name} Logo`;
+                    clientLogo.style.display = 'block';
+                    alertsBtn.style.display = 'flex';
+                }
+
+                if (viewName === 'detail') {
+                    const { tableData, chartData } = generateDashboardData();
+                    renderDashboard(tableData, chartData);
+                } else if (viewName === 'invoices') {
+                    const invoiceData = generateInvoiceData();
+                    renderInvoiceView(invoiceData);
+                } else if (viewName === 'documents') {
+                    const documentData = generateDocumentData();
+                    renderDocumentView(documentData);
+                } else if (viewName === 'documentDetail') {
+                    renderDocumentDetailView(currentDocument);
+                } else if (viewName === 'compliance') {
+                    const complianceData = generateComplianceData();
+                    renderComplianceView(complianceData);
+                } else if (viewName === 'reporting') {
+                    const reportData = generateReportsData(currentClient);
+                    renderReportingView(reportData);
+                } else if (viewName === 'reportDetail') {
+                    renderReportDetailView(currentReport);
+                } else if (viewName === 'users') {
+                    userManagementData = generateUserData();
+                    renderUserManagementView(userManagementData);
+                } else if (viewName === 'alerts') {
+                    const alertsData = generateAlertsActionsData();
+                    renderAlertsActionsView(alertsData);
+                } else if (viewName === 'comingsoon') {
+                    iotSimulationInterval = setInterval(simulateIoTData, 2000);
+                    simulateIoTData(); // Run once immediately
+                }
+                
+                const navHTML = `
+                    <a href="#" id="back-to-list-main" style="margin-right: auto; border-bottom-color: transparent;">← Back to Client List</a>
+                    <a data-view="detail">Dashboard</a>
+                    <a data-view="invoices">Invoice & Proposal Review</a>
+                    <a data-view="documents">Documents</a>
+                    <a data-view="compliance">Compliance</a>
+                    <a data-view="reporting">Reporting</a>
+                    <a data-view="users">User Management</a>
+                    <a data-view="support">Support</a>
+                    <a data-view="settings">Settings</a>
+                    <a data-view="account">KJA Account Details</a>
+                    <a data-view="comingsoon">Coming Soon</a>
+                `;
+                
+                const sidenavHTML = `
+                    <a href="#" id="back-to-list-side">← Back to Client List</a>
+                    <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0; width: 100%;">
+                    <a data-view="detail">Dashboard</a>
+                    <a data-view="invoices">Invoice & Proposal Review</a>
+                    <a data-view="documents">Documents</a>
+                    <a data-view="compliance">Compliance</a>
+                    <a data-view="reporting">Reporting</a>
+                    <a data-view="users">User Management</a>
+                    <a data-view="support">Support</a>
+                    <a data-view="settings">Settings</a>
+                    <a data-view="account">KJA Account Details</a>
+                    <div class="sub-links" data-parent-view="account">
+                        <a href="#" data-sub="contracts">Contracts</a>
+                        <a href="#" data-sub="invoices-sub">Invoices</a>
+                    </div>
+                    <a data-view="comingsoon">Coming Soon</a>
+                `;
+
+                topNavContainer.innerHTML = navHTML;
+                sidenav.innerHTML = sidenavHTML;
+
+                const activeSubView = views[viewName] ? viewName : 'detail';
+                let mainActiveView = activeSubView;
+                if (activeSubView === 'documentDetail') mainActiveView = 'documents';
+                if (activeSubView === 'reportDetail') mainActiveView = 'reporting';
+                if (mainActiveView === 'account' || mainActiveView === 'contracts' || mainActiveView === 'invoices-sub') mainActiveView = 'account';
+
+                const activeSideLink = sidenav.querySelector(`a[data-view="${mainActiveView}"]`);
+                if(activeSideLink) activeSideLink.classList.add('active');
+                const activeTopLink = topNavContainer.querySelector(`a[data-view="${mainActiveView}"]`);
+                if(activeTopLink) activeTopLink.classList.add('active');
+
+                const setupNavEvents = (container) => {
+                    container.querySelector('a[id^="back-to-list"]').addEventListener('click', (e) => {
+                        e.preventDefault();
+                        showView('list');
+                    });
+
+                    container.querySelectorAll('a[data-view]').forEach(link => {
+                        link.addEventListener('click', e => {
+                            e.preventDefault();
+                            const subViewName = e.target.closest('a').dataset.view;
+                            showView(subViewName);
+                        });
+                    });
+                     // New logic for account tab and sub-tabs
+                    const accountLink = container.querySelector('a[data-view="account"]');
+                    const subMenu = container.querySelector('.sub-links[data-parent-view="account"]');
+
+                    if(accountLink && subMenu) {
+                        if (mainActiveView === 'account') {
+                            subMenu.style.display = 'flex';
+                        }
+
+                        accountLink.addEventListener('click', e => {
+                            e.preventDefault();
+                             if (mainActiveView === 'account') {
+                                 subMenu.style.display = subMenu.style.display === 'flex' ? 'none' : 'flex';
+                            } else {
+                                 showView('account');
+                            }
+                        });
+
+                        subMenu.querySelector('a[data-sub="contracts"]').addEventListener('click', e => {
+                            e.preventDefault();
+                            showView('account');
+                            setTimeout(() => document.getElementById('account-contracts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                        });
+
+                        subMenu.querySelector('a[data-sub="invoices-sub"]').addEventListener('click', e => {
+                            e.preventDefault();
+                            showView('account');
+                            setTimeout(() => document.getElementById('account-invoices')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                        });
+                    }
+                };
+                
+                setupNavEvents(sidenav);
+                setupNavEvents(topNavContainer);
+
+                const titleMap = {
+                    detail: "Dashboard", invoices: "Invoice & Proposal Review", documents: "Documents",
+                    documentDetail: "Document Viewer", compliance: "Compliance", reporting: "Reporting",
+                    reportDetail: "Report Viewer", users: "User Management", support: "Support", 
+                    settings: "Settings", account: "KJA Account Details", alerts: "Alerts & Actions", comingsoon: "Coming Soon"
+                };
+                pageTitle.textContent = `${currentClient.name} - ${titleMap[activeSubView]}`;
+            }
+        }
+        
+        // --- CLIENT LIST RENDERING & SEARCH ---
+        const clientGrid = document.getElementById('client-grid');
+        const searchInput = document.getElementById('search-clients');
+
+        function renderClients(filter = '') {
+            clientGrid.innerHTML = '';
+            const filteredClients = clients.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+
+            filteredClients.forEach(client => {
+                const logoText = client.name.split(' ').map(n => n[0]).join('');
+                const card = document.createElement('a');
+                card.href = '#';
+                card.className = 'client-card card';
+                card.style.textDecoration = 'none';
+                card.dataset.clientId = client.id;
+                card.dataset.clientName = client.name;
+                card.innerHTML = `
+                    <div class="card-body">
+                        <img src="https://api.kja.com/api/client/logo/${client.id}"
+                             onerror="this.onerror=null;this.src='https://placehold.co/60x60/e0e7ff/3730a3?text=${logoText}';">
+                        <div class="flex-grow">
+                            <h3 class="font-semibold text-base" style="margin:0; color:var(--ink);">${client.name}</h3>
+                        </div>
+                    </div>
+                    <footer class="card-footer">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"><path fill="currentColor" d="M29.663,482.25l.087.087a24.847,24.847,0,0,0,17.612,7.342,25.178,25.178,0,0,0,8.1-1.345l142.006-48.172,272.5-272.5A88.832,88.832,0,0,0,344.334,42.039l-272.5,272.5L23.666,456.541A24.844,24.844,0,0,0,29.663,482.25Zm337.3-417.584a56.832,56.832,0,0,1,80.371,80.373L411.5,180.873,331.127,100.5ZM99.744,331.884,308.5,123.127,388.873,203.5,180.116,412.256,58.482,453.518Z"></path></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"><path fill="currentColor" d="M96,472a23.82,23.82,0,0,0,23.579,24H392.421A23.82,23.82,0,0,0,416,472V152H96Zm32-288H384V464H128Z"></path><rect width="32" height="200" x="168" y="216" fill="currentColor"></rect><rect width="32" height="200" x="240" y="216" fill="currentColor"></rect><rect width="32" height="200" x="312" y="216" fill="currentColor"></rect><path fill="currentColor" d="M328,88V40c0-13.458-9.488-24-21.6-24H205.6C193.488,16,184,26.542,184,40V88H64v32H448V88ZM216,48h80V88H216Z"></path></svg>
+                    </footer>
+                `;
+                card.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const clientData = {
+                        id: e.currentTarget.dataset.clientId,
+                        name: e.currentTarget.dataset.clientName
+                    };
+                    showView('detail', clientData);
+                });
+                clientGrid.appendChild(card);
+            });
+        }
+        searchInput.addEventListener('input', (e) => renderClients(e.target.value));
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderDashboard(tableData, chartData) {
+            function statusPill(s){ 
+                const cls=s==='Good'?'status-green':(s==='Warning'?'status-yellow':'status-red'); 
+                return `<span class="status-indicator ${cls}"></span>${s}`; 
+            }
+            const tableBody = document.getElementById('dash-table-rows');
+            tableBody.innerHTML = tableData.map(r=>`<tr><td>${r.b}</td><td>${r.d}</td><td>${r.c}</td><td>${r.u}</td><td>${r.acr.toFixed(1)}%</td><td>${r.ot.toFixed(1)}%</td><td>${r.up.toFixed(1)}%</td><td>${statusPill(r.st)}</td><td>${r.dt.toFixed(1)}</td></tr>`).join('');
+
+            try { if(window.Chart && window.ChartDataLabels) { Chart.register(ChartDataLabels); } } catch(e) { console.warn('ChartDataLabels not registered:', e); }
+            
+            Object.values(charts).forEach(chart => chart.destroy());
+
+            const onChartClick = (event, elements, chart) => {
+                if (!elements || elements.length === 0) return;
+                const element = elements[0];
+                const label = chart.data.labels[element.index];
+                const chartId = chart.canvas.id;
+                const drilldown = generateDrilldownData(chartId, label);
+                if (drilldown) {
+                    const { headers, data } = drilldown;
+                    openChartDetailModal(`${label} Details`, headers, data);
+                }
+            };
+            const onChartHover = (event, elements, chart) => {
+                chart.canvas.style.cursor = elements[0] ? 'pointer' : 'default';
+            };
+            
+            const pieChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: onChartClick,
+                onHover: onChartHover,
+                plugins: {
+                    legend: { 
+                        display: true,
+                        position: 'right'
+                    },
+                    datalabels: {
+                        formatter: (value, context) => {
+                           const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                           if (sum === 0 || value === 0) return null;
+                           const percentage = (value / sum) * 100;
+                           return `${percentage.toFixed(1)}%`;
+                        },
+                        color: 'black',
+                        backgroundColor: 'white',
+                        borderColor: 'rgba(0, 0, 0, 0.1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        padding: 4,
+                        font: {
+                            weight: 'bold',
+                            size: 11,
+                        },
+                    }
+                }
+            };
+            
+            charts.uptimeChart = new Chart(document.getElementById('uptimeChart'), { type: 'doughnut', data: { labels: ['Uptime', 'Downtime'], datasets: [{ data: chartData.uptime, backgroundColor: ['#1f3a93', '#dc2626'] }] }, options: pieChartOptions });
+            charts.callbackChart = new Chart(document.getElementById('callbackChart'), { type: 'pie', data: { labels: ['Misuse', 'Equipment', 'Fire/Flood', 'Other'], datasets: [{ data: chartData.callback, backgroundColor: ['#1f3a93', '#2563eb', '#10b981', '#d97706', '#6b7280'] }] }, options: pieChartOptions });
+            charts.complianceChart = new Chart(document.getElementById('complianceChart'), { type: 'doughnut', data: { labels: ['Compliant', 'Non-Compliant'], datasets: [{ data: chartData.compliance, backgroundColor: ['#1f3a93', '#facc15'] }] }, options: pieChartOptions });
+            charts.spendingChart = new Chart(document.getElementById('spendingChart'), { type: 'pie', data: { labels: ['Callback', 'Inspection', 'Maintenance', 'Modernization', 'Repair'], datasets: [{ data: chartData.spending, backgroundColor: ['#1f3a93', '#2563eb', '#10b981', '#d97706', '#6b7280'] }] }, options: pieChartOptions });
+            charts.ticketChart = new Chart(document.getElementById('ticketChart'), { type: 'pie', data: { labels: ['Entrapment', 'Inspection', 'Regular Callback', 'Repair', 'Maintenance'], datasets: [{ data: chartData.ticket, backgroundColor: ['#dc2626', '#d97706', '#1f3a93', '#2563eb', '#10b981'] }] }, options: pieChartOptions });
+            charts.avgCallbackChart = new Chart(document.getElementById('avgCallbackChart'), { type: 'doughnut', data: { labels: ['Callback Rate', 'Remainder'], datasets: [{ data: chartData.avgCallback, backgroundColor: ['#facc15', '#e5e7eb'] }] }, options: pieChartOptions });
+            charts.savingsChart = new Chart(document.getElementById('savingsChart'), { type: 'pie', data: { labels: ['Approved', 'Rejected (Contract)', 'Rejected (Missing Ticket)', 'Other'], datasets: [{ data: chartData.savings, backgroundColor: ['#10b981', '#dc2626', '#facc15', '#6b7280'] }] }, options: pieChartOptions });
+            charts.entrapmentChart = new Chart(document.getElementById('entrapmentChart'), { type: 'doughnut', data: { labels: ['Entrapments', 'Other Calls'], datasets: [{ data: chartData.entrapment, backgroundColor: ['#dc2626', '#e5e7eb'] }] }, options: pieChartOptions });
+            charts.devicesRiskChart = new Chart(document.getElementById('devicesRiskChart'), { type: 'doughnut', data: { labels: ['At Risk', 'Not At Risk'], datasets: [{ data: chartData.devicesRisk, backgroundColor: ['#facc15', '#1f3a93'] }] }, options: pieChartOptions });
+        }
+
+        function renderInvoiceView(data) {
+            const money = (val) => `$${val.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+
+            // Update Invoice KPIs
+            const invoiceKpiCards = document.getElementById('invoice-kpis').children;
+            invoiceKpiCards[0].querySelector('.value').textContent = `${data.invoices.totalCount} Invoices`;
+            invoiceKpiCards[0].querySelector('.sub').textContent = money(data.invoices.totalAmount);
+            invoiceKpiCards[1].querySelector('.value').textContent = `${data.invoices.rejectedCount} Invoices`;
+            invoiceKpiCards[1].querySelector('.sub').textContent = money(data.invoices.rejectedAmount);
+            invoiceKpiCards[2].querySelector('.value').textContent = money(data.invoices.totalSavings);
+
+            // Update Invoice Table
+            const invoiceTbody = document.getElementById('invoice-list-tbody');
+            invoiceTbody.innerHTML = data.invoices.list.map(row => `
+                <tr>
+                    <td>${row.id}</td>
+                    <td>${row.type}</td>
+                    <td>${row.date}</td>
+                    <td>${row.status}</td>
+                    <td>${row.building}</td>
+                    <td>${row.provider}</td>
+                    <td>${money(row.amount)}</td>
+                    <td>${money(row.savings)}</td>
+                    <td>${money(row.net)}</td>
+                </tr>
+            `).join('');
+
+            // Update Proposal KPIs
+            const proposalKpiCards = document.getElementById('proposal-kpis').children;
+            proposalKpiCards[0].querySelector('.value').textContent = `${data.proposals.totalCount} Proposals`;
+            proposalKpiCards[0].querySelector('.sub').textContent = money(data.proposals.totalAmount);
+            proposalKpiCards[1].querySelector('.value').textContent = `${data.proposals.rejectedCount} Proposals`;
+            proposalKpiCards[1].querySelector('.sub').textContent = money(data.proposals.rejectedAmount);
+            proposalKpiCards[2].querySelector('.value').textContent = money(data.proposals.totalSavings);
+        }
+        
+        function renderDocumentView(data) {
+            const tbody = document.getElementById('documents-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = ''; // Clear previous
+            data.forEach(doc => {
+                const row = document.createElement('tr');
+                row.className = 'clickable-row';
+                row.innerHTML = `
+                    <td>${doc.title}</td>
+                    <td>${doc.type}</td>
+                    <td>${doc.building}</td>
+                    <td>${doc.date}</td>
+                `;
+                row.addEventListener('click', () => {
+                    showView('documentDetail', doc);
+                });
+                tbody.appendChild(row);
+            });
+        }
+        
+        function renderDocumentDetailView(doc) {
+             const titleEl = document.getElementById('document-detail-title');
+                   const contentEl = document.getElementById('document-detail-content');
+                   if(!titleEl || !contentEl) return;
+                   
+                   titleEl.textContent = doc.title;
+                   
+                   let content = `<h3>Executive Summary</h3><p>This document provides a comprehensive overview of activities and findings related to the specified period and scope. Key performance indicators are analyzed, and strategic recommendations are provided based on the data collected.</p>`;
+                   if (doc.type.toLowerCase() === 'contract' || doc.type.toLowerCase() === 'agreement') {
+                       content = `<h3>1. Parties and Agreement</h3><p>This agreement is made between ${currentClient.name} (Hereinafter "the Client") and KJA Elevator Consulting (Hereinafter "the Consultant") on this day, ${new Date().toLocaleDateString()}.</p><h3>2. Scope of Work</h3><p>The Consultant agrees to provide comprehensive elevator maintenance and inspection services as detailed in Appendix A. This includes routine checks, emergency call-outs, and annual safety certifications.</p><h3>3. Term and Termination</h3><p>This contract is valid for a period of three (3) years, commencing from the start date. Either party may terminate this agreement with ninety (90) days written notice.</p>`;
+                   } else if (doc.type.toLowerCase() === 'report') {
+                       content = `<h3>Key Findings</h3><p>During the Q3 2025 reporting period, overall portfolio uptime was maintained at an average of 99.2%. A total of 47 callbacks were recorded, with 85% related to door operator faults. We recommend a targeted modernization of door equipment at the Harbor Tower facility to mitigate future downtime.</p><h3>Recommendations</h3><p>1. Approve budget for Harbor Tower door operator modernization.<br>2. Schedule proactive replacement of roller guides at One Plaza Center.<br>3. Review and update the emergency evacuation plan with building management.</p>`;
+                   } else if (doc.type.toLowerCase() === 'certificate') {
+                       content = `<h3>Certification of Compliance</h3><p>This is to certify that the elevating device(s) listed under asset tag <strong>[Device ID]</strong> at <strong>[Building Name]</strong> has been inspected and tested in accordance with local jurisdictional codes and ASME A17.1/CSA B44 safety standards.</p><p><strong>Date of Certification:</strong> ${new Date().toLocaleDateString()}<br><strong>Certifying Inspector:</strong> John Doe, QEI #C-5555</p><p>This certificate is valid for one (1) year from the date of issue.</p>`;
+                   }
+                   contentEl.innerHTML = content;
+              }
+
+        function renderComplianceView(data) {
+            const tbody = document.getElementById('compliance-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = data.map(item => {
+                let statusClass = '';
+                if (item.status === 'Compliant') statusClass = 'status-green';
+                if (item.status === 'Due Soon') statusClass = 'status-yellow';
+                if (item.status === 'Overdue') statusClass = 'status-red';
+                return `
+                    <tr>
+                        <td>${item.building}</td>
+                        <td>${item.deviceId}</td>
+                        <td>${item.lastInspection}</td>
+                        <td>${item.nextDueDate}</td>
+                        <td><span class="status-indicator ${statusClass}"></span> ${item.status}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function renderReportingView(data) {
+            const tbody = document.getElementById('reports-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            data.forEach(report => {
+                const row = document.createElement('tr');
+                row.className = 'clickable-row';
+                row.innerHTML = `
+                    <td>${report.title}</td>
+                    <td>${report.type}</td>
+                    <td>${report.range}</td>
+                    <td>${report.generated}</td>
+                `;
+                row.addEventListener('click', () => {
+                    currentReport = report;
+                    showView('reportDetail', report);
+                });
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderReportDetailView(report) {
+            const titleEl = document.getElementById('report-detail-title');
+            const contentEl = document.getElementById('report-detail-content');
+            titleEl.textContent = report.title;
+            let content = `<h3>Executive Summary</h3><p>This report details findings for the period of ${report.range}. Overall, portfolio health remains strong with key metrics meeting or exceeding contractual obligations. Areas for potential improvement have been identified and are outlined below.</p>`;
+            
+            if (report.type.includes('Performance')) {
+                content += `<h3>Key Performance Indicators</h3>
+                <p>Portfolio-wide uptime was <strong>99.7%</strong>, exceeding the 99.5% target. A total of <strong>23 callbacks</strong> were recorded, with an annualized rate of <strong>4.5 calls/unit</strong>, which is below the industry average.</p>
+                <div class="table-wrap" style="margin-top: 16px;">
+                    <table class="data">
+                        <thead><tr><th>Metric</th><th>This Period</th><th>Previous Period</th><th>Change</th></tr></thead>
+                        <tbody>
+                            <tr><td>Uptime</td><td>99.7%</td><td>99.6%</td><td style="color: green;">+0.1%</td></tr>
+                            <tr><td>Total Callbacks</td><td>23</td><td>28</td><td style="color: green;">-17.9%</td></tr>
+                            <tr><td>Entrapments</td><td>1</td><td>0</td><td style="color: red;">+1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Recommendations</h3><p>Monitor device PASS-02 at Metro Tower for intermittent door issues. While not service-affecting yet, proactive component replacement is recommended to prevent future downtime.</p>`;
+            } else if (report.type.includes('Compliance')) {
+                 content += `<h3>Compliance Summary</h3><p>All required periodic safety tests and inspections for the portfolio were completed on schedule during this period. There are <strong>no outstanding compliance violations</strong>.</p>
+                 <p>A total of <strong>5 devices</strong> are due for their annual safety inspection within the next 90 days. KJA will coordinate with your maintenance provider to ensure timely completion.</p>`;
+            } else {
+                 content += `<h3>Data Overview</h3><p>This report contains an analysis of all service calls, invoices, and proposals processed during the period. Key findings indicate a <strong>12% reduction in non-contractual spending</strong> compared to the previous quarter, driven by effective invoice review and rejection of out-of-scope work.</p>`;
+            }
+            contentEl.innerHTML = content;
+        }
+
+        function renderUserManagementView(users) {
+            const tbody = document.getElementById('users-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.dataset.userId = user.id;
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td>
+                        <button class="button button-secondary edit-user-btn" style="padding: 4px 8px; font-size: 12px;">Edit</button>
+                        <button class="button button-danger remove-user-btn" style="padding: 4px 8px; font-size: 12px;">Remove</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function renderAlertsActionsView(data) {
+            const list = document.getElementById('alerts-actions-list');
+            list.innerHTML = '';
+            if (data.length === 0) {
+                list.innerHTML = '<p>No active alerts for this client.</p>';
+                return;
+            }
+            data.forEach(alert => {
+                const item = document.createElement('div');
+                item.className = `alert-item ${alert.s.toLowerCase()}`;
+                item.innerHTML = `
+                    <h4>${alert.n} <span style="font-size: 12px; color: #fff; background: ${alert.s === 'Critical' ? '#dc2626' : '#facc15'}; padding: 2px 6px; border-radius: 4px; vertical-align: middle;">${alert.t}</span></h4>
+                    <p>${alert.d}</p>
+                    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        <strong style="color: var(--brand);">Recommended Action:</strong>
+                        <p style="margin-top: 4px;">${alert.a}</p>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        // --- MODAL LOGIC (User, Chart Details) ---
+        const userModal = document.getElementById('user-modal');
+        const userModalTitle = document.getElementById('user-modal-title');
+        const userForm = document.getElementById('user-form');
+        const userIdInput = document.getElementById('user-id');
+        const userNameInput = document.getElementById('user-name');
+        const userEmailInput = document.getElementById('user-email');
+        const userRoleInput = document.getElementById('user-role');
+        const chartDetailModal = document.getElementById('chart-detail-modal');
+        const chartDetailTitle = document.getElementById('chart-detail-title');
+        const chartDetailThead = document.getElementById('chart-detail-thead');
+        const chartDetailTbody = document.getElementById('chart-detail-tbody');
+        
+        function openUserModal(user = null) {
+            userForm.reset();
+            if (user) {
+                userModalTitle.textContent = 'Edit User';
+                userIdInput.value = user.id;
+                userNameInput.value = user.name;
+                userEmailInput.value = user.email;
+                userRoleInput.value = user.role;
+            } else {
+                userModalTitle.textContent = 'Add User';
+                userIdInput.value = '';
+            }
+            userModal.style.display = 'flex';
+        }
+        function closeUserModal() { userModal.style.display = 'none'; }
+        
+        function openChartDetailModal(title, headers, data) {
+            chartDetailTitle.textContent = title;
+            chartDetailThead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+            chartDetailTbody.innerHTML = data.map(row => {
+                const cells = headers.map((_, i) => `<td>${row[`col${i+1}`] || ''}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+            }).join('');
+            chartDetailModal.style.display = 'flex';
+        }
+        function closeChartDetailModal() { chartDetailModal.style.display = 'none'; }
+        
+        // --- EVENT LISTENERS ---
+        document.getElementById('add-user-btn').addEventListener('click', () => openUserModal());
+        document.getElementById('cancel-user-btn').addEventListener('click', closeUserModal);
+        userModal.addEventListener('click', (e) => { if (e.target === userModal) closeUserModal(); });
+        document.getElementById('users-tbody').addEventListener('click', e => {
+            if(e.target.classList.contains('edit-user-btn')) {
+                const user = userManagementData.find(u => u.id == e.target.closest('tr').dataset.userId);
+                openUserModal(user);
+            }
+            if(e.target.classList.contains('remove-user-btn')) {
+                userManagementData = userManagementData.filter(u => u.id != e.target.closest('tr').dataset.userId);
+                renderUserManagementView(userManagementData);
+            }
+        });
+        document.getElementById('save-user-btn').addEventListener('click', () => {
+            const id = userIdInput.value;
+            const user = { id: id ? parseInt(id) : Date.now(), name: userNameInput.value, email: userEmailInput.value, role: userRoleInput.value };
+            userManagementData = id ? userManagementData.map(u => u.id == id ? user : u) : [...userManagementData, user];
+            renderUserManagementView(userManagementData);
+            closeUserModal();
+        });
+        
+        alertsBtn.addEventListener('click', (e) => {
+             e.stopPropagation();
+             const alertsDropdown = document.getElementById('alerts-dropdown');
+             const currentDisplay = alertsDropdown.style.display;
+             
+             if(currentDisplay === 'none' || !currentDisplay) {
+                const alertsData = generateAlertsActionsData();
+                const list = document.createElement('div');
+                list.style.display = 'flex';
+                list.style.flexDirection = 'column';
+                list.style.gap = '16px';
+                
+                if (alertsData.length === 0) {
+                    list.innerHTML = '<p>No active alerts for this client.</p>';
+                } else {
+                    alertsData.forEach(alert => {
+                        const item = document.createElement('div');
+                        item.className = `alert-item ${alert.s.toLowerCase()}`;
+                        item.innerHTML = `<h4>${alert.n}</h4><p>${alert.d}</p>`;
+                        list.appendChild(item);
+                    });
+                }
+                const viewAll = document.createElement('a');
+                viewAll.href = '#';
+                viewAll.className = 'button';
+                viewAll.textContent = 'View All Alerts & Actions';
+                viewAll.style.marginTop = '16px';
+                viewAll.style.textAlign = 'center';
+                viewAll.onclick = (e) => {
+                    e.preventDefault();
+                    showView('alerts');
+                    alertsDropdown.style.display = 'none';
+                };
+                list.appendChild(viewAll);
+                alertsDropdown.innerHTML = '';
+                alertsDropdown.appendChild(list);
+
+                alertsDropdown.style.display = 'block';
+             } else {
+                alertsDropdown.style.display = 'none';
+             }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!alertsBtn.contains(e.target) && !alertsDropdown.contains(e.target)) {
+                alertsDropdown.style.display = 'none';
+            }
+        });
+
+        document.getElementById('close-chart-detail-btn').addEventListener('click', closeChartDetailModal);
+        chartDetailModal.addEventListener('click', e => { if (e.target === chartDetailModal) closeChartDetailModal(); });
+
+        // --- INITIALIZE ---
+        renderClients();
+        showView('list');
+        document.getElementById('year').textContent = new Date().getFullYear();
+        window.addEventListener('resize', () => {
+            if (currentClient) {
+                showView(Object.keys(views).find(key => views[key].style.display === 'block') || 'detail');
+            }
+        });
+
+        document.getElementById('back-to-documents').addEventListener('click', () => { showView('documents'); });
+        document.getElementById('back-to-reports').addEventListener('click', () => { showView('reporting'); });
+        
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            const { tableData, chartData } = generateDashboardData();
+            renderDashboard(tableData, chartData);
+        });
+
+        const quickRangeSelect = document.getElementById('dashboard-quick-range');
+        if (quickRangeSelect) {
+            quickRangeSelect.addEventListener('change', (e) => {
+                const fromInput = document.getElementById('f-from');
+                const toInput = document.getElementById('f-to');
+                const today = new Date();
+                let fromDate = new Date();
+                const formatDate = (date) => date.toISOString().split('T')[0];
+                toInput.value = formatDate(today);
+
+                switch(e.target.value) {
+                    case '30d': fromDate.setDate(today.getDate() - 30); break;
+                    case 'qtd': fromDate = new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1); break;
+                    case 'ytd': fromDate = new Date(today.getFullYear(), 0, 1); break;
+                    default: fromInput.value = ''; toInput.value = ''; return;
+                }
+                fromInput.value = formatDate(fromDate);
+                document.getElementById('applyFilters').click();
+            });
+        }
+
+        // --- CHART VISIBILITY SELECTOR ---
+        const chartSelectorBtn = document.getElementById('chart-selector-btn');
+        const chartSelectorDropdown = document.getElementById('chart-selector-dropdown');
+        const dashboardChartGrid = document.querySelector('#client-detail-view .grid'); // The first grid is the chart grid.
+
+        const chartList = [
+            { id: 'uptimeChart', name: 'Uptime Percentage' },
+            { id: 'callbackChart', name: 'Callback Type Distribution' },
+            { id: 'complianceChart', name: 'Maintenance Compliance' },
+            { id: 'spendingChart', name: 'Spending Distribution' },
+            { id: 'ticketChart', name: 'Ticket Distribution' },
+            { id: 'avgCallbackChart', name: 'Average Callback Rate' },
+            { id: 'savingsChart', name: 'Savings by Type' },
+            { id: 'entrapmentChart', name: 'Entrapment Count' },
+            { id: 'devicesRiskChart', name: 'Devices at Risk (Count)' }
+        ];
+
+        function initializeChartSelector() {
+            chartSelectorDropdown.innerHTML = '';
+            
+            chartList.forEach(chart => {
+                const checkboxContainer = document.createElement('div');
+                checkboxContainer.innerHTML = `
+                    <label style="display: flex; align-items: center; cursor: pointer; font-weight: 500;">
+                        <input type="checkbox" class="chart-visibility-toggle" data-chart-id="${chart.id}" checked style="margin-right: 8px; width: 16px; height: 16px;">
+                        ${chart.name}
+                    </label>
+                `;
+                chartSelectorDropdown.appendChild(checkboxContainer);
+            });
+
+            chartSelectorDropdown.addEventListener('change', (e) => {
+                if (e.target.classList.contains('chart-visibility-toggle')) {
+                    const chartId = e.target.dataset.chartId;
+                    const chartCard = dashboardChartGrid.querySelector(`.card[data-chart-id="${chartId}"]`);
+                    if (chartCard) {
+                        chartCard.style.display = e.target.checked ? '' : 'none';
+                    }
+                }
+            });
+        }
+
+        chartSelectorBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            chartSelectorDropdown.style.display = chartSelectorDropdown.style.display === 'none' ? 'grid' : 'none';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (chartSelectorBtn && !chartSelectorBtn.contains(e.target) && chartSelectorDropdown && !chartSelectorDropdown.contains(e.target)) {
+                chartSelectorDropdown.style.display = 'none';
+            }
+        });
+
+        // ATIS PULSE SIMULATION
+        function simulateIoTData() {
+            const shafts = ['sim-shaft-1', 'sim-shaft-2', 'sim-shaft-3'];
+            const faultFeed = document.getElementById('fault-feed');
+
+            // Move elevators
+            shafts.forEach(shaftId => {
+                const shaft = document.getElementById(shaftId);
+                if (shaft) {
+                    const cab = shaft.querySelector('.elevator-cab');
+                    const newPosition = Math.random() * 88; // 100% height - 12% cab height
+                    cab.style.top = `${newPosition}%`;
+                }
+            });
+
+            // Add a fault event randomly
+            if (Math.random() > 0.6 && faultFeed) {
+                const faults = [
+                    { type: 'warning', msg: 'Car 2: Door close time extended by 0.8s. (Code: E-42)' },
+                    { type: 'critical', msg: 'Car 1: Motor vibration exceeds threshold. (Code: M-18)' },
+                    { type: 'warning', msg: 'Car 3: Inconsistent leveling at Floor 12. (Code: L-15)' }
+                ];
+                const newFault = faults[Math.floor(Math.random() * faults.length)];
+                
+                const faultItem = document.createElement('div');
+                faultItem.className = `fault-item fault-${newFault.type}`;
+                const time = new Date().toLocaleTimeString();
+                faultItem.innerHTML = `<span class="timestamp">${time}</span>${newFault.msg}`;
+                
+                faultFeed.prepend(faultItem);
+
+                // Limit number of faults shown
+                while(faultFeed.children.length > 10) {
+                    faultFeed.removeChild(faultFeed.lastChild);
+                }
+            }
+        }
+        
+        // Call initialization
+        initializeChartSelector();
+    });
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
